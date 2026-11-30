@@ -63,3 +63,16 @@ Saved in `C:\Users\user\.gemini\antigravity\brain\6fbad11b-c69c-40cd-bac8-13f0dc
 - `index-mobile-v3.png` — Phone (`390×844`) `index.html` hero
 - `projects-desktop.png` — Desktop `projects.html` 10-build static case studies archive
 - `projects-mobile.png` — Phone (`390×844`) `projects.html` static case studies archive
+
+---
+
+## 6. Estimated Automation Fee QA (Round 4)
+
+Verified on both Desktop (`1440×900`) and Phone (`390×844`):
+- **Console & Overflow:** `0` console errors, `0` JS exceptions, `0` horizontal overflow (`1425 <= 1440` Desktop, `390 <= 390` Phone).
+- **Initial Default Load:** `$43,680/yr` → `#out-estimated-fee` = **`$2,180`** (PASS).
+- **`$300` Minimum Floor (`2 hrs/wk`, `1 person`, `$15/hr`, `50%`):** `$780/yr` → `#out-estimated-fee` = **`$300`** (PASS).
+- **Custom Mid-Range (`20 hrs/wk`, `3 people`, `$50/hr`, `85%`):** `$132,600/yr` → `#out-estimated-fee` = **`$6,630`** (PASS).
+- **Scaling Agency Preset (`20 hrs/wk`, `6 people`, `$55/hr`, `85%`):** `$291,720/yr` → `#out-estimated-fee` = **`$14,590`** (PASS).
+- **`#roi-cta-btn` Pre-Fill Handoff:** Scrolls `#book-call` into view, sets `#form-roi-banner-text` to `Attached ROI Estimate: 102 hrs/wk, $291,720/yr reclaimed (Est. Fee: $14,590).`, and includes `Estimated Automation Fee: $14,590` in `#lead-notes` (PASS).
+- **Screenshots:** `roi-fee-desktop.png` and `roi-fee-mobile.png` visually inspected — crisp `.roi-mini--fee` card styling, strong contrast, zero overlap or clipping.

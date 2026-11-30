@@ -35,3 +35,13 @@ Independently inspected all 5 screenshots in `C:\Users\user\.gemini\antigravity\
 - `index-mobile-v3.png`: Clean `390×844` responsive hero with zero horizontal overflow and strong readability.
 - `projects-desktop.png`: Balanced 2-column dark-glass Projects Archive with platform badges, tech stack chips, and structured Problem / Solution / Verified Impact cards.
 - `projects-mobile.png`: Clean stacked mobile layout for `projects.html` with zero overflow.
+
+---
+
+## Addendum — Estimated Automation Fee Verification (`#35` & `#37`)
+
+**Verdict:** **VERIFIED — PASS**
+
+- **Formula & JS (`script.js`)**: Verified exact formula at line 163: `Math.max(300, Math.round((annualSavings * 0.05) / 10) * 10)` (5% of estimated annual value reclaimed, rounded to nearest `$10`, `$300` minimum floor). `node --check script.js` exited `0`. Updates live on load, preset clicks, slider inputs, and coverage toggles.
+- **HTML/CSS & Pre-Fill (`index.html`, `script.js`)**: Verified `.roi-mini.roi-mini--wide.roi-mini--fee` card (`#out-estimated-fee`) with label `Estimated Automation Fee` and sub-label `5% of annual value reclaimed (min. $300, rounded to nearest $10)`. Verified `#roi-cta-btn` includes `Estimated Automation Fee` in both `#lead-notes` (line 250) and `#form-roi-banner` (line 263).
+- **Visual Inspection (`roi-fee-desktop.png`, `roi-fee-mobile.png`)**: Inspected both screenshots — the cyan-accented `.roi-mini--fee` card (`$14,590` for `$291,720/yr`) aligns cleanly inside the ROI output panel on Desktop (`1440×900`) and stacks cleanly with zero overflow on Phone (`390×844`).

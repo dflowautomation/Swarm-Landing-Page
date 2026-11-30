@@ -94,6 +94,7 @@
   const outWeeklyHours = document.getElementById('out-weekly-hours');
   const outAnnualHours = document.getElementById('out-annual-hours');
   const outAnnualSavings = document.getElementById('out-annual-savings');
+  const outEstimatedFee = document.getElementById('out-estimated-fee');
   const outRecommendedTier = document.getElementById('out-recommended-tier');
   const outContextMsg = document.getElementById('out-context-msg');
 
@@ -109,6 +110,7 @@
     weeklyHoursSaved: 21,
     annualHoursSaved: 1092,
     annualSavings: 43680,
+    estimatedFee: 2180,
     recommendedBudget: 'Custom AI / CRM System ($1,000 – $5,000)',
     recommendedLabel: 'Full AI Agent & CRM System ($1,000 – $10,000+)'
   };
@@ -158,10 +160,12 @@
     const weeklySavedDisplay = Math.round(weeklySavedRaw * 10) / 10;
     const annualHours = Math.round(weeklySavedRaw * 52);
     const annualSavings = Math.round(annualHours * roiState.rate);
+    const estimatedFee = Math.max(300, Math.round((annualSavings * 0.05) / 10) * 10);
 
     roiState.weeklyHoursSaved = weeklySavedDisplay;
     roiState.annualHoursSaved = annualHours;
     roiState.annualSavings = annualSavings;
+    roiState.estimatedFee = estimatedFee;
 
     if (hoursValEl) hoursValEl.textContent = `${roiState.hours} hrs/wk`;
     if (teamValEl) teamValEl.textContent = `${roiState.team} ${roiState.team === 1 ? 'person' : 'people'}`;
@@ -174,6 +178,7 @@
     if (outWeeklyHours) outWeeklyHours.textContent = `${weeklySavedDisplay} hrs/wk`;
     if (outAnnualHours) outAnnualHours.textContent = `${formatNumber(annualHours)} hrs/yr`;
     if (outAnnualSavings) outAnnualSavings.textContent = formatCurrency(annualSavings);
+    if (outEstimatedFee) outEstimatedFee.textContent = formatCurrency(estimatedFee);
 
     let contextMessage = '';
     if (annualSavings < 15000) {
@@ -242,7 +247,7 @@
     roiApplyCta.addEventListener('click', (event) => {
       event.preventDefault();
       const covPct = Math.round(roiState.coverage * 100);
-      const summaryLine = `ROI Calculator Estimate: ${roiState.weeklyHoursSaved} hrs/wk (${formatNumber(roiState.annualHoursSaved)} hrs/yr) reclaimed — est. ${formatCurrency(roiState.annualSavings)}/yr saved (${roiState.team} team member${roiState.team === 1 ? '' : 's'}, ${roiState.hours} manual hrs/wk each at $${roiState.rate}/hr, ${covPct}% automation target).`;
+      const summaryLine = `ROI Calculator Estimate: ${roiState.weeklyHoursSaved} hrs/wk (${formatNumber(roiState.annualHoursSaved)} hrs/yr) reclaimed — est. ${formatCurrency(roiState.annualSavings)}/yr saved | Estimated Automation Fee: ${formatCurrency(roiState.estimatedFee)} (${roiState.team} team member${roiState.team === 1 ? '' : 's'}, ${roiState.hours} manual hrs/wk each at $${roiState.rate}/hr, ${covPct}% automation target).`;
 
       if (leadBudget) {
         leadBudget.value = roiState.recommendedBudget;
@@ -255,7 +260,7 @@
       }
 
       if (formRoiBanner && formRoiBannerText) {
-        formRoiBannerText.textContent = `Attached ROI Estimate: ${roiState.weeklyHoursSaved} hrs/wk & ${formatCurrency(roiState.annualSavings)}/yr reclaimed.`;
+        formRoiBannerText.textContent = `Attached ROI Estimate: ${roiState.weeklyHoursSaved} hrs/wk, ${formatCurrency(roiState.annualSavings)}/yr reclaimed (Est. Fee: ${formatCurrency(roiState.estimatedFee)}).`;
         formRoiBanner.classList.add('is-visible');
       }
 
