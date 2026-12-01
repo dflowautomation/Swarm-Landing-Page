@@ -328,7 +328,6 @@
 
   const coverageBtns = document.querySelectorAll('.coverage-btn');
   const presetBtns = document.querySelectorAll('.preset-btn');
-  const roiApplyCta = document.getElementById('roi-cta-btn');
 
   const roiState = {
     hours: 15,
@@ -339,7 +338,6 @@
     annualHoursSaved: 1092,
     annualSavings: 43680,
     estimatedFee: 2180,
-    recommendedBudget: 'Custom AI / CRM System ($1,000 – $5,000)',
     recommendedLabel: 'Full AI Agent & CRM System ($1,000 – $10,000+)'
   };
 
@@ -411,15 +409,12 @@
     let contextMessage = '';
     if (annualSavings < 15000) {
       roiState.recommendedLabel = 'Focused Automation Build (Starting at $500)';
-      roiState.recommendedBudget = 'Focused Build ($500 – $1,000)';
       contextMessage = 'A focused automation build (starting at $500) could pay for itself in weeks and immediately free up your schedule.';
     } else if (annualSavings < 60000) {
       roiState.recommendedLabel = 'Full AI Agent & CRM System ($1,000 – $10,000+)';
-      roiState.recommendedBudget = 'Custom AI / CRM System ($1,000 – $5,000)';
       contextMessage = "You're leaving significant time and margin on the table. Most DFlowAutomation clients in this range see full ROI payback within 30–60 days.";
     } else {
       roiState.recommendedLabel = 'Full-Scale AI Agent & CRM Overhaul ($5,000 – $10,000+)';
-      roiState.recommendedBudget = 'Full-Scale Overhaul ($5,000 – $10,000+)';
       contextMessage = 'Manual operations are a major growth bottleneck for your team. A custom AI agent & CRM overhaul can unlock massive capacity without adding headcount.';
     }
 
@@ -463,55 +458,8 @@
 
   calculateROI();
 
-  // Pre-fill Strategy Call Form from ROI Calculator CTA
-  const leadBudget = document.getElementById('lead-budget');
-  const leadNotes = document.getElementById('lead-notes');
-  const formRoiBanner = document.getElementById('form-roi-banner');
-  const formRoiBannerText = document.getElementById('form-roi-banner-text');
-  const bookCallSection = document.getElementById('book-call');
-  const leadName = document.getElementById('lead-name');
-
-  if (roiApplyCta) {
-    roiApplyCta.addEventListener('click', (event) => {
-      event.preventDefault();
-      const covPct = Math.round(roiState.coverage * 100);
-      const summaryLine = `ROI Calculator Estimate: ${roiState.weeklyHoursSaved} hrs/wk (${formatNumber(roiState.annualHoursSaved)} hrs/yr) reclaimed — est. ${formatCurrency(roiState.annualSavings)}/yr saved | Estimated Automation Fee: ${formatCurrency(roiState.estimatedFee)} (${roiState.team} team member${roiState.team === 1 ? '' : 's'}, ${roiState.hours} manual hrs/wk each at $${roiState.rate}/hr, ${covPct}% automation target).`;
-
-      if (leadBudget) {
-        leadBudget.value = roiState.recommendedBudget;
-      }
-
-      if (leadNotes) {
-        const existing = leadNotes.value.trim();
-        const cleaned = existing.replace(/^ROI Calculator Estimate:.*(\r?\n)?/m, '').trim();
-        leadNotes.value = cleaned ? `${summaryLine}\n\n${cleaned}` : summaryLine;
-      }
-
-      if (formRoiBanner && formRoiBannerText) {
-        formRoiBannerText.textContent = `Attached ROI Estimate: ${roiState.weeklyHoursSaved} hrs/wk, ${formatCurrency(roiState.annualSavings)}/yr reclaimed (Est. Fee: ${formatCurrency(roiState.estimatedFee)}).`;
-        formRoiBanner.classList.add('is-visible');
-      }
-
-      if (bookCallSection) {
-        bookCallSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-      setTimeout(() => {
-        if (leadName) leadName.focus({ preventScroll: true });
-      }, 450);
-    });
-  }
-
-  // Pricing tier CTA buttons pre-select budget option
-  document.querySelectorAll('[data-select-budget]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (leadBudget && btn.dataset.selectBudget) {
-        leadBudget.value = btn.dataset.selectBudget;
-      }
-    });
-  });
-
   /* ========================================================================
-     5. Accessible FAQ Accordion
+     4. Accessible FAQ Accordion
      ======================================================================== */
   const faqTriggers = document.querySelectorAll('.faq-trigger');
   faqTriggers.forEach((trigger) => {
@@ -525,156 +473,7 @@
   });
 
   /* ========================================================================
-     6. Strategy Call & Audit Form Validation + One-Click Handoff Confirmation
-     ======================================================================== */
-  const strategyForm = document.getElementById('strategy-form');
-  const formConfirm = document.getElementById('form-confirm');
-  const confirmHeading = document.getElementById('confirm-heading');
-  const confirmMessage = document.getElementById('confirm-message');
-  const confirmSummary = document.getElementById('confirm-summary');
-  const confirmWhatsappBtn = document.getElementById('confirm-whatsapp-btn');
-  const confirmEmailBtn = document.getElementById('confirm-email-btn');
-  const confirmEditBtn = document.getElementById('confirm-edit-btn');
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-  function setFieldError(inputEl, errorElId, message) {
-    const errEl = document.getElementById(errorElId);
-    if (inputEl) {
-      inputEl.setAttribute('aria-invalid', message ? 'true' : 'false');
-    }
-    if (errEl) {
-      errEl.textContent = message || '';
-    }
-  }
-
-  if (strategyForm) {
-    const nameEl = document.getElementById('lead-name');
-    const emailEl = document.getElementById('lead-email');
-    const roleEl = document.getElementById('lead-role');
-    const bottleneckEl = document.getElementById('lead-bottleneck');
-    const toolsEl = document.getElementById('lead-tools');
-    const budgetEl = document.getElementById('lead-budget');
-    const notesEl = document.getElementById('lead-notes');
-
-    // Clear errors on user interaction
-    const clearPairs = [
-      [nameEl, 'err-name'],
-      [emailEl, 'err-email'],
-      [roleEl, 'err-role'],
-      [bottleneckEl, 'err-bottleneck']
-    ];
-    clearPairs.forEach(([el, errId]) => {
-      if (!el) return;
-      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
-      el.addEventListener(evt, () => setFieldError(el, errId, ''));
-    });
-
-    strategyForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const nameVal = nameEl ? nameEl.value.trim() : '';
-      const emailVal = emailEl ? emailEl.value.trim() : '';
-      const roleVal = roleEl ? roleEl.value : '';
-      const bottleneckVal = bottleneckEl ? bottleneckEl.value : '';
-      const toolsVal = toolsEl ? toolsEl.value.trim() : '';
-      const budgetVal = budgetEl ? budgetEl.value : '';
-      const notesVal = notesEl ? notesEl.value.trim() : '';
-
-      let firstInvalid = null;
-
-      if (!nameVal) {
-        setFieldError(nameEl, 'err-name', 'Please enter your full name.');
-        firstInvalid = firstInvalid || nameEl;
-      } else {
-        setFieldError(nameEl, 'err-name', '');
-      }
-
-      if (!emailVal || !emailPattern.test(emailVal)) {
-        setFieldError(emailEl, 'err-email', 'Please enter a valid work email address.');
-        firstInvalid = firstInvalid || emailEl;
-      } else {
-        setFieldError(emailEl, 'err-email', '');
-      }
-
-      if (!roleVal) {
-        setFieldError(roleEl, 'err-role', 'Please select your role.');
-        firstInvalid = firstInvalid || roleEl;
-      } else {
-        setFieldError(roleEl, 'err-role', '');
-      }
-
-      if (!bottleneckVal) {
-        setFieldError(bottleneckEl, 'err-bottleneck', 'Please select your #1 manual bottleneck.');
-        firstInvalid = firstInvalid || bottleneckEl;
-      } else {
-        setFieldError(bottleneckEl, 'err-bottleneck', '');
-      }
-
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return;
-      }
-
-      const firstName = nameVal.split(/\s+/)[0];
-      if (confirmHeading) {
-        confirmHeading.textContent = `Thanks, ${firstName}! Your Audit Details Are Ready`;
-      }
-      if (confirmMessage) {
-        confirmMessage.textContent = `Thanks, ${nameVal}! Your audit details are ready. Click below to lock in your exact time slot on Don's live calendar (or message directly on WhatsApp for a faster reply).`;
-      }
-
-      // Build clean summary text
-      const summaryLines = [
-        `Name: ${nameVal}`,
-        `Email: ${emailVal}`,
-        `Role: ${roleVal}`,
-        `#1 Bottleneck: ${bottleneckVal}`,
-        `Current Tools: ${toolsVal || 'Not specified'}`,
-        `Budget Range: ${budgetVal || 'Exploring / Free Strategy Call first'}`
-      ];
-      if (notesVal) {
-        summaryLines.push(`Notes: ${notesVal}`);
-      }
-
-      if (confirmSummary) {
-        confirmSummary.textContent = '';
-        summaryLines.forEach((line) => {
-          const div = document.createElement('div');
-          div.textContent = line;
-          confirmSummary.appendChild(div);
-        });
-      }
-
-      const handoffBody = `Hi Don, I'd like to book a Free 30-Min Strategy Call with DFlowAutomation.\n\n${summaryLines.join('\n')}`;
-
-      if (confirmWhatsappBtn) {
-        confirmWhatsappBtn.href = `https://wa.me/639954470799?text=${encodeURIComponent(handoffBody)}`;
-      }
-      if (confirmEmailBtn) {
-        const subject = `Free 30-Min Strategy Call Request — ${nameVal}`;
-        confirmEmailBtn.href = `mailto:dflowautomation@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(handoffBody)}`;
-      }
-
-      strategyForm.hidden = true;
-      if (formRoiBanner) formRoiBanner.classList.remove('is-visible');
-      if (formConfirm) {
-        formConfirm.classList.add('is-visible');
-        formConfirm.focus();
-      }
-    });
-
-    if (confirmEditBtn && formConfirm) {
-      confirmEditBtn.addEventListener('click', () => {
-        formConfirm.classList.remove('is-visible');
-        strategyForm.hidden = false;
-        if (nameEl) nameEl.focus();
-      });
-    }
-  }
-
-  /* ========================================================================
-     7. Progressive Scroll Reveal (Respects prefers-reduced-motion)
+     5. Progressive Scroll Reveal (Respects prefers-reduced-motion)
      ======================================================================== */
   const revealNodes = document.querySelectorAll('[data-reveal]');
   if (!prefersReducedMotion && 'IntersectionObserver' in window && revealNodes.length > 0) {
