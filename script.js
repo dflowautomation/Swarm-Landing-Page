@@ -160,7 +160,7 @@
     const weeklySavedDisplay = Math.round(weeklySavedRaw * 10) / 10;
     const annualHours = Math.round(weeklySavedRaw * 52);
     const annualSavings = Math.round(annualHours * roiState.rate);
-    const estimatedFee = Math.max(300, Math.round((annualSavings * 0.05) / 10) * 10);
+    const estimatedFee = Math.max(500, Math.round((annualSavings * 0.05) / 10) * 10);
 
     roiState.weeklyHoursSaved = weeklySavedDisplay;
     roiState.annualHoursSaved = annualHours;
