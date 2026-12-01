@@ -96,5 +96,5 @@ Because the site has zero build steps or external package dependencies, you can 
 - **Book a Free 30-Min Strategy Call**: [https://www.dflowautomation.com/#book-call](https://www.dflowautomation.com/#book-call)
 - **Featured Projects**: [https://www.dflowautomation.com/#projects](https://www.dflowautomation.com/#projects)
 - **WhatsApp**: [+63 995 447 0799](https://wa.me/639954470799)
-- **Email**: [dflowautomation@gmail.com](mailto:dflowautomation@gmail.com)
+- **Email**: [don@dflowautomation.com](mailto:don@dflowautomation.com)
 - **LinkedIn**: [Epifanio "Don" Sufrir](https://linkedin.com/in/don-sufrir/)
