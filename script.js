@@ -4,6 +4,234 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ========================================================================
+     0. Interactive Particle Network Canvas Background (#bgCanvas)
+        Faithful port of dflowautomation.com live particle network with
+        DPI scaling (<=2), visibility pause, and reduced-motion static frame
+     ======================================================================== */
+  (function initBgCanvas() {
+    const canvas = document.getElementById('bgCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const CONFIG = {
+      particleCountDesktop: 90,
+      particleCountMobile: 55,
+      baseSpeed: 0.35,
+      minRadius: 1.5,
+      maxRadius: 3.5,
+      connectionDist: 130,
+      primaryColor: [168, 85, 247], // #a855f7 purple
+      accentColor: [6, 182, 212],   // #06b6d4 cyan
+      bgColor: [10, 10, 18]         // #0a0a12 canvas
+    };
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let particles = [];
+    let rafId = null;
+    const mouse = { x: null, y: null, radius: 180 };
+
+    function randomBetween(a, b) {
+      return a + Math.random() * (b - a);
+    }
+
+    function targetCount() {
+      return window.innerWidth < 640 ? CONFIG.particleCountMobile : CONFIG.particleCountDesktop;
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    class Particle {
+      constructor(init = true) {
+        this.reset(init);
+      }
+
+      reset(init = false) {
+        this.x = randomBetween(0, width);
+        this.y = init ? randomBetween(0, height) : randomBetween(-20, -5);
+        this.vx = randomBetween(-CONFIG.baseSpeed, CONFIG.baseSpeed);
+        this.vy = randomBetween(0.1, CONFIG.baseSpeed);
+        this.r = randomBetween(CONFIG.minRadius, CONFIG.maxRadius);
+        this.maxLife = randomBetween(300, 800);
+        this.life = init ? randomBetween(60, this.maxLife - 60) : 0;
+        this.colorIdx = Math.random() > 0.5 ? 0 : 1;
+        this.alpha = randomBetween(0.3, 0.8);
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life += 1;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = this.x - mouse.x;
+          const dy = this.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < mouse.radius && dist > 0) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            this.x += (dx / dist) * force * 3;
+            this.y += (dy / dist) * force * 3;
+          }
+        }
+
+        if (this.y > height + 10 || this.x < -50 || this.x > width + 50 || this.life > this.maxLife) {
+          this.reset(false);
+        }
+      }
+
+      draw(staticMode = false) {
+        const c = this.colorIdx === 0 ? CONFIG.primaryColor : CONFIG.accentColor;
+        const fade = staticMode
+          ? 1
+          : Math.min(this.life / 60, 1) * Math.min((this.maxLife - this.life) / 60, 1);
+        const a = this.alpha * fade;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+        ctx.fill();
+      }
+    }
+
+    function drawBackground(alpha) {
+      const bg = CONFIG.bgColor;
+      ctx.fillStyle = `rgba(${bg[0]},${bg[1]},${bg[2]},${alpha})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawOrbs() {
+      const orbs = [
+        { x: width * 0.15, y: height * 0.2, r: 300, color: CONFIG.primaryColor, a: 0.04 },
+        { x: width * 0.85, y: height * 0.7, r: 350, color: CONFIG.accentColor, a: 0.04 },
+        { x: width * 0.5, y: height * 0.5, r: 200, color: CONFIG.primaryColor, a: 0.025 }
+      ];
+      orbs.forEach((o) => {
+        const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        g.addColorStop(0, `rgba(${o.color[0]},${o.color[1]},${o.color[2]},${o.a})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, width, height);
+      });
+    }
+
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i += 1) {
+        for (let j = i + 1; j < particles.length; j += 1) {
+          const a = particles[i];
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < CONFIG.connectionDist) {
+            const opacity = (1 - dist / CONFIG.connectionDist) * 0.25;
+            const ci = a.colorIdx === 0 ? CONFIG.primaryColor : CONFIG.accentColor;
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${ci[0]},${ci[1]},${ci[2]},${opacity})`;
+            ctx.lineWidth = 0.7;
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function renderStaticFrame() {
+      drawBackground(1);
+      drawOrbs();
+      particles.forEach((p) => p.draw(true));
+      drawConnections();
+    }
+
+    function animate() {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      drawBackground(0.18);
+      drawOrbs();
+      particles.forEach((p) => {
+        p.update();
+        p.draw(false);
+      });
+      drawConnections();
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function syncParticleCount() {
+      const desired = targetCount();
+      if (particles.length < desired) {
+        while (particles.length < desired) particles.push(new Particle(true));
+      } else if (particles.length > desired) {
+        particles.length = desired;
+      }
+    }
+
+    resize();
+    syncParticleCount();
+
+    if (prefersReducedMotion) {
+      renderStaticFrame();
+      window.addEventListener('resize', () => {
+        resize();
+        syncParticleCount();
+        renderStaticFrame();
+      });
+      return;
+    }
+
+    drawBackground(1);
+    rafId = requestAnimationFrame(animate);
+
+    window.addEventListener('resize', () => {
+      resize();
+      syncParticleCount();
+      drawBackground(1);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      mouse.x = null;
+      mouse.y = null;
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (rafId === null) {
+        rafId = requestAnimationFrame(animate);
+      }
+    });
+  })();
+
+  /* ========================================================================
      1. Sticky Header Scroll State
      ======================================================================== */
   const header = document.getElementById('site-header');
@@ -182,9 +410,9 @@
 
     let contextMessage = '';
     if (annualSavings < 15000) {
-      roiState.recommendedLabel = 'Focused Automation Build (Starting at $300)';
-      roiState.recommendedBudget = 'Focused Build ($300 – $1,000)';
-      contextMessage = 'A focused automation build (starting at $300) could pay for itself in weeks and immediately free up your schedule.';
+      roiState.recommendedLabel = 'Focused Automation Build (Starting at $500)';
+      roiState.recommendedBudget = 'Focused Build ($500 – $1,000)';
+      contextMessage = 'A focused automation build (starting at $500) could pay for itself in weeks and immediately free up your schedule.';
     } else if (annualSavings < 60000) {
       roiState.recommendedLabel = 'Full AI Agent & CRM System ($1,000 – $10,000+)';
       roiState.recommendedBudget = 'Custom AI / CRM System ($1,000 – $5,000)';
