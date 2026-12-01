@@ -2,7 +2,7 @@
 
 A zero-dependency, static HTML/CSS/JavaScript landing page and multi-page site for **[DFlowAutomation](https://www.dflowautomation.com)**, an AI workflow automation and CRM consultancy founded by **Epifanio "Don" Sufrir** (Philippines, serving clients worldwide remotely).
 
-Built for speed, organic search visibility, and conversion — with every **Book a Strategy Call** CTA across all four pages routing directly to [`https://www.dflowautomation.com/#book-call`](https://www.dflowautomation.com/#book-call).
+Built for speed, organic search visibility, and conversion — with every **Book a Strategy Call** CTA across all three pages routing directly to [`https://www.dflowautomation.com/#book-call`](https://www.dflowautomation.com/#book-call) and the **Explore All 10 Verified AI Automation Case Studies** archive CTA routing to [`https://www.dflowautomation.com/#projects`](https://www.dflowautomation.com/#projects).
 
 ---
 
@@ -14,9 +14,9 @@ Built for speed, organic search visibility, and conversion — with every **Book
   - **Focused Automation Build**: `Starting at $500` (3–7 days)
   - **Full AI Agent & CRM System**: `$1,000 – $10,000+` (2–6 weeks)
   - **Ongoing Support & Retainer**: `$300 – $500 / mo` (monthly retainer, priority support)
-- **Static Crawlable Projects Archive (`projects.html`)**: All 10 verified production deployments across **n8n**, **Make.com**, **Zapier**, and **GoHighLevel** (with Problem, Solution, and Verified Impact copy, anchor IDs, and `CollectionPage` + `ItemList` JSON-LD).
+- **Proven Production Case Studies (`#case-studies`)**: Highlights 6 verified production deployments across **n8n**, **Make.com**, and **GoHighLevel**, with `"Explore All 10 Verified AI Automation Case Studies →"` linking directly to the Featured Projects section on [`https://www.dflowautomation.com/#projects`](https://www.dflowautomation.com/#projects).
 - **Accessible 12-Item FAQ Accordion (`#faq`)**: Semantic `<h3>` + `<button aria-expanded>` accordions with 1:1 `FAQPage` JSON-LD parity covering coding requirements, n8n vs. Make.com vs. Zapier vs. GoHighLevel, ROI, pricing, data privacy, VAPI voice agents, and Zapier-to-n8n migration.
-- **Direct Booking Handoff (19 CTAs)**: All 19 Strategy Call CTAs across `index.html` (11), `projects.html` (4), `privacy.html` (2), and `terms.html` (2) redirect straight to `https://www.dflowautomation.com/#book-call`.
+- **Direct Booking Handoff (17 CTAs)**: All 17 Strategy Call links across `index.html` (11), `privacy.html` (3), and `terms.html` (3) redirect straight to `https://www.dflowautomation.com/#book-call`.
 - **Performance & Optimized Media**: Trimmed Google Fonts (`Sora`, `Manrope`, `Playfair Display` italic, `JetBrains Mono`), custom inline SVG hero workflow diagram, optimized `240×240` retina `founder-avatar.jpg` (`7.5 KB`), `1200×630` `og-image.png`, `180×180` `apple-touch-icon.png`, and `favicon.svg` + `favicon.ico`.
 - **Technical SEO & Legal Trust Pages**: Complete Open Graph / Twitter Card metadata, JSON-LD `@graph` (`Organization`/`ProfessionalService`, `Service`, `FAQPage`), `robots.txt`, `sitemap.xml`, Cloudflare Pages `_redirects` & `_headers` (301 canonical HTTPS/www + HSTS preload + immutable asset caching), plus dedicated `privacy.html` (`/privacy`) and `terms.html` (`/terms`) pages.
 
@@ -27,9 +27,8 @@ Built for speed, organic search visibility, and conversion — with every **Book
 ```text
 .
 ├── index.html                  # Main conversion landing page (Hero, Services, Case Studies, ROI Calculator, Pricing, Testimonials, 12 FAQs, Footer)
-├── projects.html               # Static crawlable Projects Archive (all 10 verified production case studies + CollectionPage JSON-LD)
-├── privacy.html                # Privacy Policy (/privacy)
-├── terms.html                  # Terms of Service (/terms)
+├── privacy.html                # Privacy Policy (10 sections, /privacy)
+├── terms.html                  # Terms of Service (11 sections, /terms)
 ├── styles.css                  # Responsive dark-mode glassmorphism stylesheet (375px–1440px+, WCAG AA contrast)
 ├── script.js                   # Zero-dependency JS (#bgCanvas particle network, mobile drawer, ROI calculator, FAQ accordion, scroll reveal)
 ├── founder-avatar.jpg          # Optimized 240×240 retina founder portrait (7.5 KB)
@@ -38,8 +37,8 @@ Built for speed, organic search visibility, and conversion — with every **Book
 ├── favicon.svg                 # Scalable vector favicon
 ├── favicon.ico                 # 32×32 legacy ICO favicon
 ├── robots.txt                  # Search engine crawl directives & sitemap pointer
-├── sitemap.xml                 # XML sitemap covering /, /projects, /privacy, and /terms
-├── _redirects                  # Cloudflare Pages / static host 301 HTTPS+www & extensionless URL redirects
+├── sitemap.xml                 # XML sitemap covering /, /privacy, and /terms
+├── _redirects                  # Cloudflare Pages / static host 301 HTTPS+www canonical host redirects
 ├── _headers                    # HSTS preload, security headers, and 1-year immutable caching for static assets
 ├── README.md                   # Repository documentation
 └── docs/
@@ -65,7 +64,7 @@ Built for speed, organic search visibility, and conversion — with every **Book
 
 Because the site has zero build steps or external package dependencies, you can preview it immediately:
 
-- **Open directly in your browser**: Open `index.html` (or `projects.html`, `privacy.html`, `terms.html`) directly in Chrome, Edge, or Firefox.
+- **Open directly in your browser**: Open `index.html` (or `privacy.html`, `terms.html`) directly in Chrome, Edge, or Firefox.
 - **Serve locally with Python**:
   ```bash
   python -m http.server 8080
@@ -83,11 +82,11 @@ Because the site has zero build steps or external package dependencies, you can 
 1. Connect this repository to **Cloudflare Pages** (or any static host supporting `_redirects` and `_headers`):
    - **Build command**: *(none — leave blank)*
    - **Build output directory**: `/` (repository root)
-2. Bind the custom domain `www.dflowautomation.com` (and apex `dflowautomation.com`) so `_redirects` enforces 301 redirects to `https://www.dflowautomation.com` and clean extensionless routes (`/projects`, `/privacy`, `/terms`).
+2. Bind the custom domain `www.dflowautomation.com` (and apex `dflowautomation.com`) so `_redirects` enforces 301 redirects to `https://www.dflowautomation.com`.
 3. **Post-Deploy Checklist**:
    - Confirm `http://dflowautomation.com`, `https://dflowautomation.com`, and `http://www.dflowautomation.com` all 301-redirect cleanly to `https://www.dflowautomation.com/`.
-   - Confirm `/robots.txt`, `/sitemap.xml`, `/projects`, `/privacy`, `/terms`, and `/og-image.png` return HTTP `200`.
-   - Submit `https://www.dflowautomation.com/sitemap.xml` in **Google Search Console** and request indexing for `/` and `/projects`.
+   - Confirm `/robots.txt`, `/sitemap.xml`, `/privacy`, `/terms`, and `/og-image.png` return HTTP `200`.
+   - Submit `https://www.dflowautomation.com/sitemap.xml` in **Google Search Console** and request indexing for `/`.
 
 ---
 
@@ -95,7 +94,7 @@ Because the site has zero build steps or external package dependencies, you can 
 
 - **Website**: [https://www.dflowautomation.com](https://www.dflowautomation.com)
 - **Book a Free 30-Min Strategy Call**: [https://www.dflowautomation.com/#book-call](https://www.dflowautomation.com/#book-call)
-- **Projects Archive**: [https://www.dflowautomation.com/projects.html](https://www.dflowautomation.com/projects.html)
+- **Featured Projects**: [https://www.dflowautomation.com/#projects](https://www.dflowautomation.com/#projects)
 - **WhatsApp**: [+63 995 447 0799](https://wa.me/639954470799)
 - **Email**: [dflowautomation@gmail.com](mailto:dflowautomation@gmail.com)
 - **LinkedIn**: [Epifanio "Don" Sufrir](https://linkedin.com/in/don-sufrir/)
